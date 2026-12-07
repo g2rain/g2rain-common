@@ -1,6 +1,10 @@
 package com.g2rain.common.model;
 
+import com.g2rain.common.exception.ErrorKind;
 import com.g2rain.common.exception.SystemErrorCode;
+import com.g2rain.common.json.FailIgnoreFieldMixIn;
+import com.g2rain.common.json.SuccessIgnoreFieldMixIn;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -37,9 +41,10 @@ class ResultTest {
     @Test
     @DisplayName("测试错误结果创建")
     void testError() {
-        Result<String> result = Result.error("ERROR_CODE", "error message");
+        Result<String> result = Result.error(ErrorKind.INVALID_ARGUMENT, "ERROR_CODE", "error message");
         assertFalse(result.isSuccess());
         assertEquals(Result.STATUS_ERROR, result.getStatus());
+        assertEquals(ErrorKind.INVALID_ARGUMENT, result.getErrorKind());
         assertEquals("ERROR_CODE", result.getErrorCode());
         assertEquals("error message", result.getErrorMessage());
         assertNull(result.getData());
@@ -51,6 +56,7 @@ class ResultTest {
         Result<String> result = Result.error(SystemErrorCode.JSON_SERIALIZER_ERROR);
         assertFalse(result.isSuccess());
         assertEquals(Result.STATUS_ERROR, result.getStatus());
+        assertEquals(ErrorKind.INTERNAL, result.getErrorKind());
         assertEquals(String.valueOf(SystemErrorCode.JSON_SERIALIZER_ERROR.code()), result.getErrorCode());
         assertEquals(SystemErrorCode.JSON_SERIALIZER_ERROR.messageTemplate(), result.getErrorMessage());
         assertNull(result.getData());
@@ -59,9 +65,10 @@ class ResultTest {
     @Test
     @DisplayName("测试带参数的错误结果创建")
     void testErrorWithArgs() {
-        Result<String> result = Result.error("ERROR_CODE", "error message with {0}", "arg");
+        Result<String> result = Result.error(ErrorKind.NOT_FOUND, "ERROR_CODE", "error message with {0}", "arg");
         assertFalse(result.isSuccess());
         assertEquals(Result.STATUS_ERROR, result.getStatus());
+        assertEquals(ErrorKind.NOT_FOUND, result.getErrorKind());
         assertEquals("ERROR_CODE", result.getErrorCode());
         assertEquals("error message with {0}", result.getErrorMessage());
         assertArrayEquals(new Object[]{"arg"}, result.getIndexArgs());
@@ -81,5 +88,22 @@ class ResultTest {
         assertEquals(10, result.getData().getPageSize());
         assertEquals(2, result.getData().getTotal());
         assertEquals(2, result.getData().getRecords().size());
+    }
+
+    @Test
+    @DisplayName("测试错误类别的序列化与 MixIn 忽略")
+    void testErrorKindSerialization() throws Exception {
+        Result<String> result = Result.error(SystemErrorCode.RESOURCE_NOT_FOUND, "user", "1");
+        assertEquals(ErrorKind.NOT_FOUND, result.getErrorKind());
+
+        JsonMapper plain = JsonMapper.builder().build();
+        String json = plain.writeValueAsString(result);
+        assertTrue(json.contains("\"errorKind\""));
+
+        JsonMapper failMixin = JsonMapper.builder().addMixIn(Result.class, FailIgnoreFieldMixIn.class).build();
+        assertFalse(failMixin.writeValueAsString(result).contains("\"errorKind\""));
+
+        JsonMapper successMixin = JsonMapper.builder().addMixIn(Result.class, SuccessIgnoreFieldMixIn.class).build();
+        assertFalse(successMixin.writeValueAsString(result).contains("\"errorKind\""));
     }
 }

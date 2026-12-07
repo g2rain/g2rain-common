@@ -10,19 +10,26 @@ import java.util.Map;
  * <p><b>使用示例：</b></p>
  * <pre>{@code
  * public enum MyErrorCode implements ErrorCode {
- *     INVALID_INPUT("400", "Invalid input: {0}");
+ *     INVALID_INPUT("400", ErrorKind.INVALID_ARGUMENT, "Invalid input: {0}");
  *
  *     private final String code;
+ *     private final ErrorKind kind;
  *     private final String messageTemplate;
  *
- *     MyErrorCode(String code, String messageTemplate) {
+ *     MyErrorCode(String code, ErrorKind kind, String messageTemplate) {
  *         this.code = code;
+ *         this.kind = kind;
  *         this.messageTemplate = messageTemplate;
  *     }
  *
  *     @Override
  *     public String code() {
  *         return code;
+ *     }
+ *
+ *     @Override
+ *     public ErrorKind kind() {
+ *         return kind;
  *     }
  *
  *     @Override
@@ -46,6 +53,14 @@ public interface ErrorCode {
      * @return 错误码整数
      */
     String code();
+
+    /**
+     * <p>错误的语义类别：决定各协议下的状态码与调用方能否立即重试。</p>
+     * <p>必须声明，不从错误码编号推断。</p>
+     *
+     * @return 语义类别
+     */
+    ErrorKind kind();
 
     /**
      * <p>获取消息模板，可包含顺序占位符 {@code {0}} 或键值占位符 {@code {key}}。</p>

@@ -141,15 +141,16 @@ public class BusinessException extends RuntimeException {
      * <p>内部构造方法，基于自定义错误码构造 {@code BusinessException}。</p>
      *
      * @param errorCode    错误码字符串
+     * @param errorKind    语义类别
      * @param errorMessage 错误信息
      * @param keyArgs      键值参数映射
      * @param indexArgs    索引参数数组
      * @param fieldErrors  字段错误信息列表
      */
-    BusinessException(String errorCode, String errorMessage, Map<String, Object> keyArgs,
+    BusinessException(String errorCode, ErrorKind errorKind, String errorMessage, Map<String, Object> keyArgs,
                       Object[] indexArgs, List<FieldError> fieldErrors) {
         super(errorMessage);
-        this.baseError = new BaseError(errorCode, errorMessage, keyArgs, indexArgs);
+        this.baseError = new BaseError(errorCode, errorKind, errorMessage, keyArgs, indexArgs);
         this.fieldErrors = Objects.nonNull(fieldErrors) ? new ArrayList<>(fieldErrors) : new ArrayList<>();
     }
 
@@ -223,6 +224,15 @@ public class BusinessException extends RuntimeException {
      */
     public String getErrorCode() {
         return baseError.getErrorCode();
+    }
+
+    /**
+     * <p>获取错误的语义类别。</p>
+     *
+     * @return 语义类别
+     */
+    public ErrorKind getErrorKind() {
+        return baseError.getErrorKind();
     }
 
     /**

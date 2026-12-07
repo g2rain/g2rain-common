@@ -2,6 +2,7 @@ package com.g2rain.common.json;
 
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.g2rain.common.exception.ErrorKind;
 import com.g2rain.common.exception.FieldError;
 
 import java.util.List;
@@ -21,6 +22,7 @@ import java.util.Map;
  *     <li>忽略 keyArgs 字段</li>
  *     <li>忽略 indexArgs 字段</li>
  *     <li>忽略 fieldErrors 字段</li>
+ *     <li>忽略 errorKind 字段</li>
  * </ul>
  *
  * <h2>使用示例</h2>
@@ -62,4 +64,10 @@ public interface SuccessIgnoreFieldMixIn {
      */
     @JsonIgnore
     List<FieldError> getFieldErrors();
+
+    /**
+     * 忽略序列化 errorKind 字段：类别只供服务之间传递，前端不需要
+     */
+    @JsonIgnore
+    ErrorKind getErrorKind();
 }

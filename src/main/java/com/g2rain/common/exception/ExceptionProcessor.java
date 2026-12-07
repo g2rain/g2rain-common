@@ -56,7 +56,7 @@ public interface ExceptionProcessor {
             requestTime = Moments.format(Moments.now());
         }
 
-        Result<Void> result = Result.error(ex.getErrorCode(), ex.getErrorMessage());
+        Result<Void> result = Result.error(ex.getErrorKind(), ex.getErrorCode(), ex.getErrorMessage());
         result.setKeyArgs(ex.getKeyArgs());
         result.setIndexArgs(ex.getIndexArgs());
         result.setRequestId(requestId);
