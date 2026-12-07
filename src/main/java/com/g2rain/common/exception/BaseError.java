@@ -21,7 +21,7 @@ import java.util.Objects;
  * Map<String, Object> keyArgs = new HashMap<>();
  * keyArgs.put("field", "username");
  * Object[] indexArgs = new Object[] {"JohnDoe"};
- * BaseError error = new BaseError("400", "Invalid username", keyArgs, indexArgs);
+ * BaseError error = new BaseError("400", ErrorKind.INVALID_ARGUMENT, "Invalid username", keyArgs, indexArgs);
  * System.out.println(error.getErrorCode()); // 输出：400
  * System.out.println(error.getErrorMessage()); // 输出：Invalid username
  * }</pre>
@@ -38,6 +38,12 @@ public class BaseError {
      */
     @Getter
     private String errorCode;
+
+    /**
+     * <p>错误的语义类别。</p>
+     */
+    @Getter
+    private ErrorKind errorKind;
 
     /**
      * <p>错误信息，描述具体错误内容。</p>
@@ -74,6 +80,7 @@ public class BaseError {
      */
     public BaseError(@NonNull ErrorCode errorCode, String errorMessage, Map<String, Object> keyArgs, Object[] indexArgs) {
         this.errorCode = errorCode.code();
+        this.errorKind = errorCode.kind();
         this.errorMessage = errorMessage;
         this.keyArgs = Objects.nonNull(keyArgs) ? new HashMap<>(keyArgs) : null;
         this.indexArgs = Objects.nonNull(indexArgs) ? indexArgs.clone() : null;
@@ -86,16 +93,18 @@ public class BaseError {
      * Map<String, Object> keyArgs = new HashMap<>();
      * keyArgs.put("field", "username");
      * Object[] indexArgs = new Object[] {"JohnDoe"};
-     * BaseError error = new BaseError("400", "Invalid username", keyArgs, indexArgs);
+     * BaseError error = new BaseError("400", ErrorKind.INVALID_ARGUMENT, "Invalid username", keyArgs, indexArgs);
      * }</pre>
      *
      * @param errorCode    自定义错误码字符串
+     * @param errorKind    语义类别
      * @param errorMessage 错误信息描述
      * @param keyArgs      键值参数，可为 {@code null}
      * @param indexArgs    索引参数，可为 {@code null}
      */
-    BaseError(String errorCode, String errorMessage, Map<String, Object> keyArgs, Object[] indexArgs) {
+    BaseError(String errorCode, ErrorKind errorKind, String errorMessage, Map<String, Object> keyArgs, Object[] indexArgs) {
         this.errorCode = errorCode;
+        this.errorKind = errorKind;
         this.errorMessage = errorMessage;
         this.keyArgs = Objects.nonNull(keyArgs) ? new HashMap<>(keyArgs) : null;
         this.indexArgs = Objects.nonNull(indexArgs) ? indexArgs.clone() : null;

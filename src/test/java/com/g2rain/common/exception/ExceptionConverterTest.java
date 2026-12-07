@@ -32,6 +32,11 @@ class ExceptionConverterTest {
         }
 
         @Override
+        public ErrorKind kind() {
+            return ErrorKind.INVALID_ARGUMENT;
+        }
+
+        @Override
         public String messageTemplate() {
             return messageTemplate;
         }
@@ -52,12 +57,23 @@ class ExceptionConverterTest {
     @Test
     @DisplayName("测试通过结果创建业务异常")
     void testOf() {
-        Result<String> result = Result.error("ERROR_CODE", "error message");
+        Result<String> result = Result.error(ErrorKind.INVALID_ARGUMENT, "ERROR_CODE", "error message");
         BusinessException exception = ExceptionConverter.of(result);
 
         assertNotNull(exception);
         assertEquals("ERROR_CODE", exception.getErrorCode());
         assertEquals("error message", exception.getMessage());
+        assertEquals(ErrorKind.INVALID_ARGUMENT, exception.getErrorKind());
+    }
+
+    @Test
+    @DisplayName("测试响应没有类别时还原为内部错误")
+    void testOfWithoutKind() {
+        Result<String> result = Result.error(ErrorKind.NOT_FOUND, "ERROR_CODE", "error message");
+        result.setErrorKind(null);
+        BusinessException exception = ExceptionConverter.of(result);
+
+        assertEquals(ErrorKind.INTERNAL, exception.getErrorKind());
     }
 
     @Test

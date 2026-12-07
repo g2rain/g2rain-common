@@ -3,7 +3,7 @@
 | 包 | 职责 | 代表类型 |
 | --- | --- | --- |
 | `model` | DTO/PO/VO 基类、查询、分页、排序和统一结果 | `BaseDto`、`PageSelectListDto`、`PageData`、`Result` |
-| `exception` | 错误码、业务异常、本地化消息、转换与处理 | `ErrorCode`、`BusinessException`、`ExceptionConverter` |
+| `exception` | 错误码、语义类别、业务异常、本地化消息、转换与处理、协议映射 | `ErrorCode`、`ErrorKind`、`BusinessException`、`ExceptionConverter` |
 | `json` | Jackson 3 编解码、精度保留和条件字段输出 | `JsonCodec`、`RawNumberNode`、`ConditionalJsonIgnore` |
 | `validation` | Create/Update 分组与校验入口 | `CreateGroup`、`UpdateGroup`、`Validations` |
 | `enums` | 跨服务共享的机构与会话枚举 | `OrganType`、`SessionType`（含 `MEMBER`） |

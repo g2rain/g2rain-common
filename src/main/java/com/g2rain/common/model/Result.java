@@ -2,6 +2,7 @@ package com.g2rain.common.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.g2rain.common.exception.ErrorCode;
+import com.g2rain.common.exception.ErrorKind;
 import com.g2rain.common.exception.FieldError;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -55,6 +56,12 @@ public class Result<T> implements Serializable {
      */
     @Schema(description = "具体错误码, 当 status=500 时有效")
     private String errorCode;
+
+    /**
+     * 错误类别，当 status=500 时有效。
+     */
+    @Schema(description = "错误类别, 当 status=500 时有效")
+    private ErrorKind errorKind;
 
     /**
      * 错误信息描述
@@ -148,15 +155,17 @@ public class Result<T> implements Serializable {
     /**
      * 构建错误响应（指定错误码和描述）
      *
+     * @param errorKind    错误类别
      * @param errorCode    错误码
      * @param errorMessage 错误描述
      * @param args         错误消息参数
      * @param <T>          数据类型
      * @return 错误响应对象
      */
-    public static <T> Result<T> error(String errorCode, String errorMessage, Object... args) {
+    public static <T> Result<T> error(ErrorKind errorKind, String errorCode, String errorMessage, Object... args) {
         Result<T> result = new Result<>();
         result.status = STATUS_ERROR;
+        result.errorKind = errorKind;
         result.errorCode = errorCode;
         result.errorMessage = errorMessage;
         result.indexArgs = Objects.nonNull(args) ? args.clone() : null;
@@ -174,6 +183,7 @@ public class Result<T> implements Serializable {
     public static <T> Result<T> error(ErrorCode errorCode, Object... args) {
         Result<T> result = new Result<>();
         result.status = STATUS_ERROR;
+        result.errorKind = errorCode.kind();
         result.errorCode = errorCode.code();
         result.errorMessage = errorCode.getMessage(args);
         result.indexArgs = Objects.nonNull(args) ? args.clone() : null;

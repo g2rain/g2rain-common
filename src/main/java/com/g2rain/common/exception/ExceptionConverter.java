@@ -17,6 +17,7 @@ import java.util.Objects;
  * <pre>{@code
  * Result<String> result = Result.error(MyErrorCode.INVALID_INPUT, "Invalid username");
  * BusinessException ex = ExceptionConverter.of(result);
+ * System.out.println(ex.getErrorKind()); // 输出错误码声明的类别；响应没有类别时为 INTERNAL
  *
  * String message = ExceptionConverter.buildMessage(MyErrorCode.INVALID_INPUT, null, new Object[]{"username"});
  * System.out.println(message); // 输出: Invalid input: username
@@ -41,7 +42,12 @@ public final class ExceptionConverter {
      * @return {@link BusinessException} 对象
      */
     public static <T> BusinessException of(@NonNull Result<T> result) {
-        return new BusinessException(result.getErrorCode(), result.getErrorMessage(),
+        ErrorKind errorKind = result.getErrorKind();
+        if (Objects.isNull(errorKind)) {
+            errorKind = ErrorKind.INTERNAL;
+        }
+
+        return new BusinessException(result.getErrorCode(), errorKind, result.getErrorMessage(),
             result.getKeyArgs(), result.getIndexArgs(), result.getFieldErrors()
         );
     }
