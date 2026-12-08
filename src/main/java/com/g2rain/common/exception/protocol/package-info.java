@@ -1,5 +1,5 @@
 /**
- * 错误类别到协议错误格式的映射。OpenAI 与 JSON-RPC 都是纯映射，不依赖 servlet 与 MCP SDK。
+ * 错误类别到协议错误格式的映射。{@link OpenAiErrorBody} 与 {@link JsonRpcErrorBody} 都是纯映射，不依赖 servlet 与 MCP SDK。
  *
  * @author alpha
  * @since 2026/12/7

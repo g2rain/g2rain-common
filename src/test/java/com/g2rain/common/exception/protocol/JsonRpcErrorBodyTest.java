@@ -20,9 +20,9 @@ class JsonRpcErrorBodyTest {
 
             assertEquals(JsonRpcErrorBody.VERSION, body.jsonrpc());
             assertEquals(1, body.id());
-            assertEquals(JsonRpcCodes.codeOf(kind), body.error().code());
+            assertEquals(JsonRpcErrorBody.codeOf(kind), body.error().code());
             assertEquals("未知工具", body.error().message());
-            assertEquals("mcp.40003", body.error().data().get(JsonRpcCodes.DATA_ERROR_CODE));
+            assertEquals("mcp.40003", body.error().data().get(JsonRpcErrorBody.DATA_ERROR_CODE));
         }
     }
 
@@ -34,7 +34,7 @@ class JsonRpcErrorBodyTest {
 
         JsonRpcErrorBody body = JsonRpcErrorBody.of(null, localized);
 
-        assertEquals(JsonRpcCodes.INTERNAL_ERROR, body.error().code());
+        assertEquals(JsonRpcErrorBody.INTERNAL_ERROR, body.error().code());
         assertEquals("mcp.40003", body.error().message());
         assertNull(body.id());
     }
@@ -52,5 +52,28 @@ class JsonRpcErrorBodyTest {
         assertNull(JsonRpcErrorBody.requestIdOf("not-json"));
         assertNull(JsonRpcErrorBody.requestIdOf(null));
         assertNull(JsonRpcErrorBody.requestIdOf("  "));
+    }
+
+    @Test
+    @DisplayName("测试每个类别编码后再反查得到原类别")
+    void testRoundTrip() {
+        for (ErrorKind kind : ErrorKind.values()) {
+            assertEquals(kind, JsonRpcErrorBody.kindOf(JsonRpcErrorBody.codeOf(kind)), kind.name());
+        }
+    }
+
+    @Test
+    @DisplayName("测试标准码与未知码反查")
+    void testStandardAndUnknownCodes() {
+        assertEquals(ErrorKind.INVALID_ARGUMENT, JsonRpcErrorBody.kindOf(JsonRpcErrorBody.PARSE_ERROR));
+        assertEquals(ErrorKind.INVALID_ARGUMENT, JsonRpcErrorBody.kindOf(JsonRpcErrorBody.INVALID_REQUEST));
+        assertEquals(ErrorKind.INVALID_ARGUMENT, JsonRpcErrorBody.kindOf(JsonRpcErrorBody.INVALID_PARAMS));
+        assertEquals(ErrorKind.UNIMPLEMENTED, JsonRpcErrorBody.kindOf(JsonRpcErrorBody.METHOD_NOT_FOUND));
+        assertEquals(ErrorKind.INTERNAL, JsonRpcErrorBody.kindOf(JsonRpcErrorBody.INTERNAL_ERROR));
+        assertEquals(ErrorKind.INTERNAL, JsonRpcErrorBody.kindOf(-32000));
+        assertEquals(ErrorKind.INTERNAL, JsonRpcErrorBody.kindOf(-32001));
+        assertEquals(ErrorKind.INTERNAL, JsonRpcErrorBody.kindOf(-32002));
+        assertEquals(ErrorKind.INTERNAL, JsonRpcErrorBody.kindOf(0));
+        assertEquals("errorCode", JsonRpcErrorBody.DATA_ERROR_CODE);
     }
 }
