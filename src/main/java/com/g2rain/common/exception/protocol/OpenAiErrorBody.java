@@ -1,5 +1,6 @@
 package com.g2rain.common.exception.protocol;
 
+import com.fasterxml.jackson.annotation.JsonValue;
 import com.g2rain.common.exception.ErrorKind;
 import com.g2rain.common.exception.FieldError;
 import com.g2rain.common.model.Result;
@@ -232,6 +233,81 @@ public record OpenAiErrorBody(Detail error) {
     private static final int HTTP_NETWORK_AUTHENTICATION_REQUIRED = 511;
 
     /**
+     * OpenAI 错误体的 {@code type} 取值。
+     */
+    public enum Type {
+
+        /**
+         * 请求不合法。
+         */
+        INVALID_REQUEST("invalid_request_error"),
+
+        /**
+         * 凭证无效。
+         */
+        AUTHENTICATION("authentication_error"),
+
+        /**
+         * 已登录但无权执行。
+         */
+        PERMISSION("permission_error"),
+
+        /**
+         * 目标不存在。
+         */
+        NOT_FOUND("not_found_error"),
+
+        /**
+         * 额度用尽。
+         */
+        INSUFFICIENT_QUOTA("insufficient_quota"),
+
+        /**
+         * 频率超限。
+         */
+        RATE_LIMIT("rate_limit_error"),
+
+        /**
+         * 服务端错误。
+         */
+        SERVER("server_error");
+
+        @JsonValue
+        private final String value;
+
+        Type(String value) {
+            this.value = value;
+        }
+
+        /**
+         * 协议字符串。
+         *
+         * @return OpenAI {@code type} 取值
+         */
+        public String value() {
+            return value;
+        }
+
+        /**
+         * 由语义类别得到协议 {@code type}。
+         *
+         * @param kind 语义类别
+         * @return 协议类型
+         */
+        public static Type of(ErrorKind kind) {
+            return switch (kind) {
+                case INVALID_ARGUMENT, CONFLICT, PAYLOAD_TOO_LARGE, FAILED_PRECONDITION, CANCELLED -> INVALID_REQUEST;
+                case UNAUTHENTICATED -> AUTHENTICATION;
+                case PERMISSION_DENIED -> PERMISSION;
+                case NOT_FOUND -> NOT_FOUND;
+                case QUOTA_EXCEEDED -> INSUFFICIENT_QUOTA;
+                case RATE_LIMITED -> RATE_LIMIT;
+                case INTERNAL, UNIMPLEMENTED, UPSTREAM_FAILED, UNAVAILABLE, TIMEOUT -> SERVER;
+            };
+        }
+    }
+
+    /**
      * 错误详情。
      *
      * @param message 本地化后的错误说明
@@ -239,7 +315,7 @@ public record OpenAiErrorBody(Detail error) {
      * @param param   出错的参数名；没有时为空
      * @param code    错误码
      */
-    public record Detail(String message, OpenAiErrorType type, @Nullable String param, String code) {
+    public record Detail(String message, Type type, @Nullable String param, String code) {
 
     }
 
@@ -264,7 +340,7 @@ public record OpenAiErrorBody(Detail error) {
                 message = first.getErrorMessage();
             }
         }
-        return new OpenAiErrorBody(new Detail(message, OpenAiErrorType.of(kind), param, localized.getErrorCode()));
+        return new OpenAiErrorBody(new Detail(message, Type.of(kind), param, localized.getErrorCode()));
     }
 
     /**
@@ -289,7 +365,7 @@ public record OpenAiErrorBody(Detail error) {
      */
     public static ErrorKind kindOf(int status, @Nullable String type) {
         if (status == HTTP_TOO_MANY_REQUESTS) {
-            if (Objects.equals(OpenAiErrorType.INSUFFICIENT_QUOTA.value(), type)) {
+            if (Objects.equals(Type.INSUFFICIENT_QUOTA.value(), type)) {
                 return ErrorKind.QUOTA_EXCEEDED;
             }
             return ErrorKind.RATE_LIMITED;

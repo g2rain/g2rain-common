@@ -21,7 +21,7 @@ class OpenAiErrorBodyTest {
         for (ErrorKind kind : ErrorKind.values()) {
             Result<Void> localized = Result.error(kind, "demo.code", "demo message");
             OpenAiErrorBody body = OpenAiErrorBody.of(localized);
-            assertEquals(OpenAiErrorType.of(kind), body.error().type(), kind.name());
+            assertEquals(OpenAiErrorBody.Type.of(kind), body.error().type(), kind.name());
             assertEquals(kind, OpenAiErrorBody.kindOf(kind.httpStatus(), body.error().type().value()), kind.name());
         }
     }
@@ -52,9 +52,9 @@ class OpenAiErrorBodyTest {
         assertKind(424, ErrorKind.UPSTREAM_FAILED);
         assertKind(408, ErrorKind.TIMEOUT);
         assertEquals(ErrorKind.QUOTA_EXCEEDED,
-            OpenAiErrorBody.kindOf(ErrorKind.RATE_LIMITED.httpStatus(), OpenAiErrorType.INSUFFICIENT_QUOTA.value()));
+            OpenAiErrorBody.kindOf(ErrorKind.RATE_LIMITED.httpStatus(), OpenAiErrorBody.Type.INSUFFICIENT_QUOTA.value()));
         assertEquals(ErrorKind.RATE_LIMITED,
-            OpenAiErrorBody.kindOf(ErrorKind.RATE_LIMITED.httpStatus(), OpenAiErrorType.RATE_LIMIT.value()));
+            OpenAiErrorBody.kindOf(ErrorKind.RATE_LIMITED.httpStatus(), OpenAiErrorBody.Type.RATE_LIMIT.value()));
         assertEquals(ErrorKind.RATE_LIMITED, OpenAiErrorBody.kindOf(ErrorKind.RATE_LIMITED.httpStatus(), null));
         assertEquals(ErrorKind.INVALID_ARGUMENT, OpenAiErrorBody.kindOf(418, null));
         assertEquals(ErrorKind.INTERNAL, OpenAiErrorBody.kindOf(200, null));
@@ -96,7 +96,7 @@ class OpenAiErrorBodyTest {
         Result<Void> localized = Result.error(ErrorKind.NOT_FOUND, "system.40401", "不存在");
         localized.setErrorKind(null);
         OpenAiErrorBody body = OpenAiErrorBody.of(localized);
-        assertEquals(OpenAiErrorType.SERVER, body.error().type());
+        assertEquals(OpenAiErrorBody.Type.SERVER, body.error().type());
     }
 
     private static void assertKind(int status, ErrorKind kind) {
