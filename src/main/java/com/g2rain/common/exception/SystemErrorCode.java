@@ -164,7 +164,12 @@ public enum SystemErrorCode implements ErrorCode {
     /**
      * 数据不符合数据库约束（非空、长度、外键等）
      */
-    DATA_CONSTRAINT_VIOLATED("system.50014", ErrorKind.INVALID_ARGUMENT, "数据不符合约束，未能保存");
+    DATA_CONSTRAINT_VIOLATED("system.50014", ErrorKind.INVALID_ARGUMENT, "数据不符合约束，未能保存"),
+
+    /**
+     * 敏感配置加解密失败（密文格式、密钥长度、密钥或标签校验）
+     */
+    SECRET_CIPHER_ERROR("system.50015", ErrorKind.INTERNAL, "敏感配置加解密失败，请检查密钥配置");
 
     private final String code;
 
