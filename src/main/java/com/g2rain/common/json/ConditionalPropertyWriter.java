@@ -2,6 +2,7 @@ package com.g2rain.common.json;
 
 
 import com.g2rain.common.web.PrincipalContextHolder;
+import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JsonGenerator;
 import tools.jackson.databind.SerializationContext;
 import tools.jackson.databind.introspect.AnnotatedMember;
@@ -19,7 +20,7 @@ import java.util.Objects;
  * 核心逻辑：
  * <ul>
  *     <li>通过委托模式持有原始的 BeanPropertyWriter（delegate），</li>
- *     <li>在序列化字段前获取字段或 getter 方法的注解信息，</li>
+ *     <li>在构造时读出字段或 getter 上的 {@link ConditionalJsonIgnore} 并缓存，</li>
  *     <li>根据注解中定义的条件和上下文判断是否调用 delegate 来序列化字段。</li>
  * </ul>
  * <p>
@@ -27,7 +28,7 @@ import java.util.Objects;
  * 来实现动态字段过滤。
  *
  * @author alpha
- * @since 2025/12/14
+ * @since 2026/12/9
  */
 public class ConditionalPropertyWriter extends BeanPropertyWriter {
 
@@ -37,6 +38,11 @@ public class ConditionalPropertyWriter extends BeanPropertyWriter {
     private final BeanPropertyWriter delegate;
 
     /**
+     * 构造时读出的 {@link ConditionalJsonIgnore}；无注解时为 {@code null}。
+     */
+    private final @Nullable ConditionalJsonIgnore condition;
+
+    /**
      * 构造方法，用于创建 ConditionalPropertyWriter 包装器。
      *
      * @param delegate 原始的 BeanPropertyWriter，对其进行包装以添加条件逻辑
@@ -44,6 +50,8 @@ public class ConditionalPropertyWriter extends BeanPropertyWriter {
     public ConditionalPropertyWriter(BeanPropertyWriter delegate) {
         super(delegate);
         this.delegate = delegate;
+        AnnotatedMember member = delegate.getMember();
+        this.condition = Objects.isNull(member) ? null : member.getAnnotation(ConditionalJsonIgnore.class);
     }
 
     /**
@@ -51,9 +59,8 @@ public class ConditionalPropertyWriter extends BeanPropertyWriter {
      * <p>
      * 序列化逻辑如下：
      * <ol>
-     *     <li>通过 delegate 获取字段或 getter 方法的 AnnotatedMember。</li>
-     *     <li>如果字段没有 AnnotatedMember 或者没有 {@link ConditionalJsonIgnore} 注解，直接调用 delegate 序列化。</li>
-     *     <li>如果字段被 {@link ConditionalJsonIgnore} 注解标记，根据注解的 {@link AdminCompanyCondition} 和
+     *     <li>若构造时未读到 {@link ConditionalJsonIgnore}，直接调用 delegate 序列化。</li>
+     *     <li>若字段被该注解标记，根据注解的 {@link AdminCompanyCondition} 和
      *     {@link PrincipalContextHolder} 的上下文判断是否序列化字段。</li>
      * </ol>
      *
@@ -64,18 +71,8 @@ public class ConditionalPropertyWriter extends BeanPropertyWriter {
      */
     @Override
     public void serializeAsProperty(Object bean, JsonGenerator gen, SerializationContext ctx) throws Exception {
-        // 获取字段或 getter 方法对应的注解信息
-        AnnotatedMember member = delegate.getMember();
-
-        // 如果 member 为 null，则直接调用原始序列化逻辑
-        if (Objects.isNull(member)) {
-            // 满足条件时，调用 delegate 执行实际序列化
-            delegate.serializeAsProperty(bean, gen, ctx);
-            return;
-        }
-
-        // 获取字段上可能存在的 ConditionalJsonIgnore 注解
-        ConditionalJsonIgnore ann = member.getAnnotation(ConditionalJsonIgnore.class);
+        // 构造时已缓存的 ConditionalJsonIgnore
+        ConditionalJsonIgnore ann = this.condition;
 
         // 如果注解不存在，则直接调用原始序列化逻辑
         if (Objects.isNull(ann)) {
