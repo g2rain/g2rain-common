@@ -61,6 +61,7 @@ class ErrorKindTest {
         assertEquals(ErrorKind.CONFLICT, SystemErrorCode.DATA_EXISTS.kind());
         assertEquals(ErrorKind.NOT_FOUND, SystemErrorCode.DATA_NOT_EXISTS.kind());
         assertEquals(ErrorKind.INVALID_ARGUMENT, SystemErrorCode.DATA_CONSTRAINT_VIOLATED.kind());
+        assertEquals(ErrorKind.INTERNAL, SystemErrorCode.SECRET_CIPHER_ERROR.kind());
     }
 
     private static void assertKind(ErrorKind kind, int httpStatus, boolean retryable) {
