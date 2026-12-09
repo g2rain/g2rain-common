@@ -153,4 +153,29 @@ class RawNumberDeserializerTest {
         JsonNode result = deserializer.deserialize(jsonParser, context);
         assertTrue(result instanceof StringNode);
     }
+
+    @Test
+    @DisplayName("1 万层嵌套不栈溢出")
+    void testDeepNestingDoesNotOverflow() {
+        String json = "[".repeat(10_000) + "1" + "]".repeat(10_000);
+        tools.jackson.core.json.JsonFactory factory = tools.jackson.core.json.JsonFactory.builder()
+            .streamReadConstraints(tools.jackson.core.StreamReadConstraints.builder()
+                .maxNestingDepth(20_000)
+                .build())
+            .build();
+        tools.jackson.databind.json.JsonMapper mapper = tools.jackson.databind.json.JsonMapper.builder(factory)
+            .addModule(new tools.jackson.databind.module.SimpleModule()
+                .addDeserializer(JsonNode.class, new RawNumberDeserializer()))
+            .build();
+        JsonNode node = mapper.readTree(json);
+        assertNotNull(node);
+        int depth = 0;
+        JsonNode cursor = node;
+        while (cursor.isArray() && cursor.size() == 1) {
+            cursor = cursor.get(0);
+            depth++;
+        }
+        assertEquals(10_000, depth);
+        assertEquals("1", cursor.asString());
+    }
 }

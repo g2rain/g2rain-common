@@ -2,11 +2,12 @@ package com.g2rain.common.json;
 
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.g2rain.common.utils.Moments;
+import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonGenerator;
 import tools.jackson.core.json.JsonReadFeature;
 import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.MapperFeature;
 import tools.jackson.databind.SerializationContext;
 import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.ValueSerializer;
@@ -15,7 +16,6 @@ import tools.jackson.databind.module.SimpleModule;
 import tools.jackson.databind.node.JsonNodeFactory;
 
 import java.math.BigDecimal;
-import java.text.SimpleDateFormat;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.TimeZone;
@@ -38,14 +38,24 @@ import java.util.function.Consumer;
  * }</pre>
  *
  * @author alpha
- * @since 2025/10/5
+ * @since 2026/12/9
  */
 public final class JsonCodecBuilder {
+
+    /**
+     * 路径编译缓存默认上限。
+     */
+    static final int DEFAULT_PATH_CACHE_SIZE = 512;
 
     /**
      * Jackson JSON 处理对象
      */
     private final JsonMapper.Builder builder;
+
+    /**
+     * 路径编译缓存上限；由 {@link #pathCacheSize(int)} 配置。
+     */
+    private int pathCacheSize = DEFAULT_PATH_CACHE_SIZE;
 
     /**
      * 私有构造，防止外部直接实例化。
@@ -75,6 +85,17 @@ public final class JsonCodecBuilder {
     }
 
     /**
+     * 设置路径编译缓存上限；超出按访问序淘汰最久未用项。
+     *
+     * @param pathCacheSize 缓存上限，至少为 1
+     * @return 当前构建器
+     */
+    public JsonCodecBuilder pathCacheSize(int pathCacheSize) {
+        this.pathCacheSize = Math.max(1, pathCacheSize);
+        return this;
+    }
+
+    /**
      * 应用默认配置到 {@link JsonMapper}。
      * <p>
      * 默认配置包括：
@@ -89,10 +110,13 @@ public final class JsonCodecBuilder {
      *     <li>大数字优先作为 BigDecimal 处理。</li>
      *     <li>JsonNode 精度配置。</li>
      *     <li>空字符串视为 null 对象。</li>
-     *     <li>默认日期格式。</li>
+     *     <li>POJO 字段按声明顺序输出。</li>
+     *     <li>基本类型收到 null 时报错。</li>
      *     <li>性能优化：禁用循环引用检测。</li>
      *     <li>禁止缩进，输出紧凑 JSON。</li>
      * </ol>
+     * 不再配置 {@code java.util.Date} 的 {@code defaultDateFormat}。
+     * </p>
      *
      * @return 当前 {@code JsonCodecBuilder} 实例，支持链式调用
      */
@@ -100,7 +124,7 @@ public final class JsonCodecBuilder {
         // 1. 全局包含所有字段（包括 null 值）
         // 类型：序列化
         // 覆盖规则：字段级 @JsonInclude 会覆盖此配置
-        this.builder.changeDefaultPropertyInclusion(old -> JsonInclude.Value.construct(
+        this.builder.changeDefaultPropertyInclusion(_ -> JsonInclude.Value.construct(
             JsonInclude.Include.ALWAYS, JsonInclude.Include.ALWAYS)
         );
 
@@ -139,7 +163,7 @@ public final class JsonCodecBuilder {
         // 示例：123456789.123456 → "123456789.123456"
         this.builder.addModule(new SimpleModule("BigDecimalPlainModule").addSerializer(BigDecimal.class, new ValueSerializer<>() {
             @Override
-            public void serialize(BigDecimal value, JsonGenerator gen, SerializationContext ctx) throws JacksonException {
+            public void serialize(@Nullable BigDecimal value, JsonGenerator gen, SerializationContext ctx) throws JacksonException {
                 if (Objects.isNull(value)) {
                     gen.writeNull();
                     return;
@@ -164,23 +188,25 @@ public final class JsonCodecBuilder {
         // 示例："" → null
         this.builder.enable(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT);
 
-        // 12. 默认日期格式, 旧版本的Date, 希望开发者不要使用这样的类, 改用高版本的日期时间系列
-        // 类型：序列化 + 反序列化
-        // 覆盖规则：字段级 @JsonFormat 会覆盖
-        // 示例：Date date = new Date() → "2025-09-26 15:30:45"
-        this.builder.defaultDateFormat(new SimpleDateFormat(Moments.DEFAULT_PATTERN));
+        // 12. POJO 字段按声明顺序输出（关闭 Jackson 3 默认字母序）
+        // 类型：序列化
+        this.builder.disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY);
 
-        // 13. 性能优化：禁用循环引用检测（视场景使用）
+        // 13. 基本类型收到 null 时报错（显式写明，与 Jackson 3 默认一致）
+        // 类型：反序列化
+        this.builder.enable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES);
+
+        // 14. 性能优化：禁用循环引用检测（视场景使用）
         // 类型：序列化
         // 示例：对象自引用 → 正常序列化（不抛异常）
         this.builder.disable(SerializationFeature.FAIL_ON_SELF_REFERENCES);
 
-        // 14. 禁止缩进，输出紧凑 JSON
+        // 15. 禁止缩进，输出紧凑 JSON
         // 类型：序列化
         // 示例：保证 JSON 输出内容紧凑
         this.builder.configure(SerializationFeature.INDENT_OUTPUT, false);
 
-        // 15. 允许单引号
+        // 16. 允许单引号
         this.builder.enable(JsonReadFeature.ALLOW_SINGLE_QUOTES);
         return this;
     }
@@ -191,6 +217,6 @@ public final class JsonCodecBuilder {
      * @return 配置好的 {@code JsonCodec} 实例
      */
     public JsonCodec build() {
-        return new JsonCodec(this.builder.build());
+        return new JsonCodec(this.builder.build(), this.pathCacheSize);
     }
 }
