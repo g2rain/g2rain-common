@@ -128,6 +128,7 @@ public class JsonCodec {
      * @return JSON 字符串，输入为 {@code null} 返回 {@code null}
      * @throws BusinessException 序列化失败时抛出
      */
+    @Contract("null -> null; !null -> !null")
     public <T> @Nullable String obj2str(@Nullable T obj) {
         if (Objects.isNull(obj)) {
             return null;
@@ -167,6 +168,7 @@ public class JsonCodec {
      * @param obj 待转换的对象
      * @return 对象属性与值组成的 {@link Map}；{@code obj} 为 {@code null} 时返回 {@code null}
      */
+    @Contract("null -> null; !null -> !null")
     public <T> @Nullable Map<String, Object> obj2map(@Nullable T obj) {
         if (Objects.isNull(obj)) {
             return null;
@@ -182,6 +184,7 @@ public class JsonCodec {
      * @param obj 待转换对象；已是 {@link JsonNode} 时原样返回
      * @return 对应 JSON 树；{@code null} 输入返回 {@code null}
      */
+    @Contract("null -> null; !null -> !null")
     public @Nullable JsonNode obj2node(@Nullable Object obj) {
         if (Objects.isNull(obj)) {
             return null;
