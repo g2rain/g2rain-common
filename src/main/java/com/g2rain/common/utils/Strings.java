@@ -2,7 +2,7 @@ package com.g2rain.common.utils;
 
 
 import org.jetbrains.annotations.Contract;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Locale;
 import java.util.Objects;
@@ -36,7 +36,8 @@ public class Strings {
      * @param str 需要修剪的字符串
      * @return 修剪后的字符串，输入为 {@code null} 返回 {@code null}
      */
-    public static String trim(String str) {
+    @Contract("null -> null; !null -> !null")
+    public static @Nullable String trim(@Nullable String str) {
         return Objects.nonNull(str) ? str.trim() : null;
     }
 
@@ -46,7 +47,8 @@ public class Strings {
      * @param str 需要转换的字符串
      * @return 小写字符串，输入为 {@code null} 返回 {@code null}
      */
-    public static String toLowerCase(String str) {
+    @Contract("null -> null; !null -> !null")
+    public static @Nullable String toLowerCase(@Nullable String str) {
         return Objects.nonNull(str) ? str.toLowerCase(Locale.ROOT) : null;
     }
 
@@ -56,7 +58,8 @@ public class Strings {
      * @param str 需要转换的字符串
      * @return 大写字符串，输入为 {@code null} 返回 {@code null}
      */
-    public static String toUpperCase(String str) {
+    @Contract("null -> null; !null -> !null")
+    public static @Nullable String toUpperCase(@Nullable String str) {
         return Objects.nonNull(str) ? str.toUpperCase(Locale.ROOT) : null;
     }
 
@@ -67,7 +70,7 @@ public class Strings {
      * @param defaultValue 默认值
      * @return 非空白字符串或默认值
      */
-    public static String defaultIfBlank(String value, String defaultValue) {
+    public static String defaultIfBlank(@Nullable String value, String defaultValue) {
         Objects.requireNonNull(defaultValue, "defaultValue");
         return isBlank(value) ? defaultValue : value;
     }
@@ -79,7 +82,7 @@ public class Strings {
      * @return {@code true} 表示为空白或 {@code null}，否则 {@code false}
      */
     @Contract("null -> true")
-    public static boolean isBlank(String str) {
+    public static boolean isBlank(@Nullable String str) {
         return Objects.isNull(str) || str.isBlank();
     }
 
@@ -89,7 +92,7 @@ public class Strings {
      * @param str 待判断字符串
      * @return {@code true} 表示不为空白，{@code false} 表示为空白或 {@code null}
      */
-    public static boolean isNotBlank(String str) {
+    public static boolean isNotBlank(@Nullable String str) {
         return !isBlank(str);
     }
 
@@ -100,7 +103,7 @@ public class Strings {
      * @return {@code true} 表示为空或 {@code null}，否则 {@code false}
      */
     @Contract("null -> true")
-    public static boolean isEmpty(CharSequence str) {
+    public static boolean isEmpty(@Nullable CharSequence str) {
         return Objects.isNull(str) || str.isEmpty();
     }
 
@@ -110,7 +113,7 @@ public class Strings {
      * @param str 待判断字符序列
      * @return {@code true} 表示非空，{@code false} 表示为空或 {@code null}
      */
-    public static boolean isNotEmpty(CharSequence str) {
+    public static boolean isNotEmpty(@Nullable CharSequence str) {
         return !isEmpty(str);
     }
 
@@ -121,7 +124,7 @@ public class Strings {
      * @param prefix 前缀字符串
      * @return {@code true} 表示以指定前缀开始，否则 {@code false}
      */
-    public static boolean startsWith(String str, String prefix) {
+    public static boolean startsWith(@Nullable String str, @Nullable String prefix) {
         if (Objects.isNull(str) || Objects.isNull(prefix)) {
             return false;
         }
@@ -136,7 +139,7 @@ public class Strings {
      * @param suffix 后缀字符串
      * @return {@code true} 表示以指定后缀结束，否则 {@code false}
      */
-    public static boolean endsWith(String str, String suffix) {
+    public static boolean endsWith(@Nullable String str, @Nullable String suffix) {
         if (Objects.isNull(str) || Objects.isNull(suffix)) {
             return false;
         }
@@ -150,7 +153,7 @@ public class Strings {
      * @param str 待获取长度的字符串
      * @return 字符串长度，字符串为 {@code null} 返回 {@code 0}
      */
-    public static int length(String str) {
+    public static int length(@Nullable String str) {
         return Objects.nonNull(str) ? str.length() : 0;
     }
 
@@ -161,7 +164,7 @@ public class Strings {
      * @param str2 字符串 2
      * @return {@code true} 表示相等，否则 {@code false}
      */
-    public static boolean equals(String str1, String str2) {
+    public static boolean equals(@Nullable String str1, @Nullable String str2) {
         return Objects.equals(str1, str2);
     }
 
@@ -172,7 +175,7 @@ public class Strings {
      * @param str2 字符串 2
      * @return {@code true} 表示相等（忽略大小写），否则 {@code false}
      */
-    public static boolean equalsIgnoreCase(String str1, String str2) {
+    public static boolean equalsIgnoreCase(@Nullable String str1, @Nullable String str2) {
         if (Objects.isNull(str1) && Objects.isNull(str2)) {
             return true;
         }
@@ -192,7 +195,7 @@ public class Strings {
      * @return {@code true} 表示 str 非 {@code null} 且含 search
      */
     @Contract("null, _ -> false; _, null -> false")
-    public static boolean contains(String str, String search) {
+    public static boolean contains(@Nullable String str, @Nullable String search) {
         return Objects.nonNull(str) && Objects.nonNull(search) && str.contains(search);
     }
 
