@@ -40,7 +40,7 @@ import java.util.function.UnaryOperator;
  * </ul>
  *
  * @author alpha
- * @since 2026/12/9
+ * @since 2025/10/5
  */
 public class JsonCodec {
 
@@ -307,9 +307,11 @@ public class JsonCodec {
     /**
      * 将 JSON 字符串解析为 {@link JsonNode} 树。
      *
+     * <p>给「可能是空白、空白就当没有」的场景；空白返回 {@code null}。
+     * 调用方已确认有内容时用 {@link #parse(String)}。</p>
+     *
      * @param str JSON 字符串
      * @return 根节点；blank 时返回 {@code null}
-     * @throws BusinessException 非法 JSON 时抛出
      */
     public @Nullable JsonNode str2node(@Nullable String str) {
         if (Strings.isBlank(str)) {
@@ -317,6 +319,26 @@ public class JsonCodec {
         }
 
         return jsonMapper.readTree(str);
+    }
+
+    /**
+     * 把已经确认有内容的 JSON 文本读成树；返回值非空。
+     *
+     * <p>与 {@link #str2node(String)} 的分工：{@code str2node} 给「可能是空白、空白就当没有」的场景，
+     * 返回可空；本方法给「调用方已经确认有内容」的场景，返回非空。入参空白抛
+     * {@link IllegalArgumentException}；JSON 非法时抛出 Jackson 的 {@code JacksonException}，不捕获。
+     * 字面量 {@code null} 返回 {@link tools.jackson.databind.node.NullNode}。</p>
+     *
+     * @param json 非空白的 JSON 文本
+     * @return 根节点（非空）
+     * @throws IllegalArgumentException {@code json} 为空白时
+     */
+    public JsonNode parse(String json) {
+        if (Strings.isBlank(json)) {
+            throw new IllegalArgumentException("json is blank");
+        }
+
+        return jsonMapper.readTree(json);
     }
 
     /**

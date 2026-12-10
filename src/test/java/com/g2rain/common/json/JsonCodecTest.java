@@ -3,6 +3,7 @@ package com.g2rain.common.json;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.exc.MismatchedInputException;
 import tools.jackson.databind.json.JsonMapper;
@@ -96,6 +97,28 @@ class JsonCodecTest {
         assertNotNull(data);
         assertEquals("test", data.getName());
         assertEquals(123, data.getValue());
+    }
+
+    @Test
+    @DisplayName("parse：正常对象、数组、字面量 null、空白与非法 JSON")
+    void testParse() {
+        JsonNode object = jsonCodec.parse("{\"name\":\"test\",\"value\":123}");
+        assertTrue(object.isObject());
+        assertEquals("test", object.get("name").asString());
+        assertEquals(123, object.get("value").asInt());
+
+        JsonNode array = jsonCodec.parse("[1,2,3]");
+        assertTrue(array.isArray());
+        assertEquals(3, array.size());
+        assertEquals(2, array.get(1).asInt());
+
+        JsonNode nullLiteral = jsonCodec.parse("null");
+        assertTrue(nullLiteral.isNull());
+
+        assertThrows(IllegalArgumentException.class, () -> jsonCodec.parse(""));
+        assertThrows(IllegalArgumentException.class, () -> jsonCodec.parse("   "));
+        assertThrows(JacksonException.class, () -> jsonCodec.parse("{"));
+        assertThrows(JacksonException.class, () -> jsonCodec.parse("not-json"));
     }
 
     @Test

@@ -16,7 +16,7 @@ import java.util.Objects;
  * 解析失败时退回原字符串节点。非字符串 token 走父类 {@link RawNumberDeserializer} 的显式栈逻辑。
  *
  * @author alpha
- * @since 2026/12/9
+ * @since 2026/8/26
  */
 public class NestedJsonStrNodeDeserializer extends RawNumberDeserializer {
 
