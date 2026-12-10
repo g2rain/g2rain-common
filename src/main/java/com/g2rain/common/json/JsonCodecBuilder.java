@@ -38,7 +38,7 @@ import java.util.function.Consumer;
  * }</pre>
  *
  * @author alpha
- * @since 2026/12/9
+ * @since 2025/10/5
  */
 public final class JsonCodecBuilder {
 

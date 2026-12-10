@@ -22,7 +22,7 @@ import java.util.Map;
  * <p>普通文本（不匹配 {@code {}} / {@code []} 首尾）保持 {@link String}；形似 JSON 但解析失败亦退回原字符串。
  *
  * @author alpha
- * @since 2026/12/9
+ * @since 2026/8/26
  */
 public final class NestedJsonStrObjectDeserializer extends UntypedObjectDeserializer {
 

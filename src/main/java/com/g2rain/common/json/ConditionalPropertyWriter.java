@@ -28,7 +28,7 @@ import java.util.Objects;
  * 来实现动态字段过滤。
  *
  * @author alpha
- * @since 2026/12/9
+ * @since 2025/12/14
  */
 public class ConditionalPropertyWriter extends BeanPropertyWriter {
 
