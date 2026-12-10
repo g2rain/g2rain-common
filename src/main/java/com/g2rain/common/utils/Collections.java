@@ -5,6 +5,7 @@ import org.jetbrains.annotations.Contract;
 
 import java.lang.reflect.Array;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -74,5 +75,20 @@ public class Collections {
      */
     public static boolean contains(Collection<?> collection, Object obj) {
         return !isEmpty(collection) && collection.contains(obj);
+    }
+
+    /**
+     * 保序不可变副本：按原 Map 的迭代顺序复制为 {@link LinkedHashMap}，再包成不可变视图。
+     *
+     * <p>用于替代 {@code Map.copyOf}（不保序）以及调用方内联
+     * {@code unmodifiableMap(new LinkedHashMap&lt;&gt;(…))}（易触发可空类型参数告警）。</p>
+     *
+     * @param map 源 Map
+     * @param <K> 键类型
+     * @param <V> 值类型
+     * @return 保序的不可变 Map
+     */
+    public static <K, V> Map<K, V> orderedCopy(Map<? extends K, ? extends V> map) {
+        return java.util.Collections.unmodifiableMap(new LinkedHashMap<>(map));
     }
 }
