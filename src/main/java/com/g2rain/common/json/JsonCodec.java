@@ -556,7 +556,7 @@ public class JsonCodec {
 
     /**
      * 原地改写叶子节点；显式栈遍历，不经路径缓存与 {@link #upsertNode}。
-     * <p>行为与原 {@code ObjectTreeRewriter.transform} 一致：容器只展开子节点，叶子交给 handler 后写回父节点。
+     * <p>容器只展开子节点；叶子交给 {@code leafHandler} 后写回父节点。根本身是叶子时返回处理后的值。
      *
      * @param root        待改写树根
      * @param leafHandler 叶子变换
