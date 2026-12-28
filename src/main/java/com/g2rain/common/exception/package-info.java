@@ -21,7 +21,7 @@
  * </p>
  * <pre>{@code
  * public enum MyErrorCode implements ErrorCode {
- *     INVALID_INPUT(400, "Invalid input: {0}");
+ *     INVALID_INPUT("400", ErrorKind.INVALID_ARGUMENT, "Invalid input: {0}");
  *     ...
  * }
  * }</pre>

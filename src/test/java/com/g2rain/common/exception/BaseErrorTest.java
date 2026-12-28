@@ -27,6 +27,11 @@ class BaseErrorTest {
         }
 
         @Override
+        public ErrorKind kind() {
+            return ErrorKind.INVALID_ARGUMENT;
+        }
+
+        @Override
         public String messageTemplate() {
             return messageTemplate;
         }
@@ -73,7 +78,7 @@ class BaseErrorTest {
     @Test
     @DisplayName("测试直接使用值创建基础错误")
     void testBaseErrorConstructorWithDirectValues() {
-        BaseError error = new BaseError("test.2001", "Direct error message", null, null);
+        BaseError error = new BaseError("test.2001", ErrorKind.INVALID_ARGUMENT, "Direct error message", null, null);
 
         assertEquals("test.2001", error.getErrorCode());
         assertEquals("Direct error message", error.getErrorMessage());

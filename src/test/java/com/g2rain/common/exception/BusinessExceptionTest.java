@@ -26,6 +26,11 @@ class BusinessExceptionTest {
         }
 
         @Override
+        public ErrorKind kind() {
+            return ErrorKind.INVALID_ARGUMENT;
+        }
+
+        @Override
         public String messageTemplate() {
             return messageTemplate;
         }

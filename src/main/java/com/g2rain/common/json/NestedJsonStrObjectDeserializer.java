@@ -5,7 +5,7 @@ import tools.jackson.core.JsonParser;
 import tools.jackson.core.JsonToken;
 import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.deser.jdk.UntypedObjectDeserializer;
-import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.type.TypeFactory;
 
 import java.util.List;
 import java.util.Map;
@@ -27,22 +27,21 @@ import java.util.Map;
 public final class NestedJsonStrObjectDeserializer extends UntypedObjectDeserializer {
 
     /**
-     * 供父类构造 {@link tools.jackson.databind.type.TypeFactory}，不参与嵌套字符串解析。
-     */
-    private static final JsonMapper TYPE_FACTORY_MAPPER = JsonMapper.builder().build();
-
-    /**
      * 初始化无类型映射：JSON 对象 → Map，JSON 数组 → List。
      */
     public NestedJsonStrObjectDeserializer() {
         super(
-            TYPE_FACTORY_MAPPER.getTypeFactory().constructCollectionType(List.class, Object.class),
-            TYPE_FACTORY_MAPPER.getTypeFactory().constructMapType(Map.class, String.class, Object.class)
+            TypeFactory.createDefaultInstance().constructCollectionType(List.class, Object.class),
+            TypeFactory.createDefaultInstance().constructMapType(Map.class, String.class, Object.class)
         );
     }
 
     /**
      * 反序列化单个 JSON 值：字符串 token 尝试展开为结构，其它 token 走父类默认逻辑。
+     *
+     * @param parser  JSON 解析器
+     * @param context 反序列化上下文
+     * @return 展开后的 Map/List，或原字符串，或父类默认结果
      */
     @Override
     public Object deserialize(JsonParser parser, DeserializationContext context) throws JacksonException {
@@ -62,7 +61,7 @@ public final class NestedJsonStrObjectDeserializer extends UntypedObjectDeserial
             try (JsonParser nested = context.createParser(value.trim())) {
                 return context.readValue(nested, Object.class);
             }
-        } catch (Exception ignored) {
+        } catch (JacksonException ignored) {
             // 解析失败：保留原字符串
             return value;
         }

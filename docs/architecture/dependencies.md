@@ -6,6 +6,7 @@
 - Jakarta Validation API：DTO 校验契约，运行实现由消费方或测试提供。
 - Lombok、MapStruct：编译期代码生成；Lombok 为 provided。
 - Swagger annotations：公共模型的 API 描述注解。
+- jspecify：空值注解，供新建包声明 `@NullMarked`。
 
 JUnit、Mockito、Hibernate Validator 和 Expressly 仅用于测试。
 

@@ -5,10 +5,10 @@
 ## 核心契约
 
 - 模型：`Result<T>`、`PageData<T>`、`BaseDto/Po/Vo`、查询与排序 DTO。
-- 错误：`ErrorCode`、`BusinessException`、字段错误、本地化消息和异常转换。
+- 错误：`ErrorCode`（必须实现 `kind()`）、`ErrorKind`、`BusinessException`、字段错误、本地化消息、异常转换，以及 OpenAI / JSON-RPC 协议映射。
 - JSON：默认 `JsonCodecFactory`、可配置 `JsonCodecBuilder`、原始数字节点与条件输出注解。
 - 上下文：Principal/JWT/DPoP 数据结构、`PrincipalHeaders` 和基于 ScopedValue 的 holder。
-- 会话：`SessionType`（含 `MEMBER`）、`memberId` 与请求头 `X-MEMBER-ID`；详见 [MEMBER 公共契约](../design/member-session-contract.md)。
+- 会话：`SessionType`（含 `MEMBER`）、`memberId` 与请求头 `X-MEMBER-ID`；Principal/JWT 访客身份使用 `visitorId` 与 `X-VISITOR-ID`，只在非匿名令牌中携带。
 - 事件：`EventPublisher`、`MessageDispatcher`、`AbstractMessageStorage`、`EventType` 与 `EventMessage`。
 - 扩展：`IdGenerator`、Create/Update Validation Group、MapStruct 时间转换器。
 

@@ -2,6 +2,7 @@ package com.g2rain.common.utils;
 
 import com.g2rain.common.exception.BusinessException;
 import com.g2rain.common.exception.ErrorCode;
+import com.g2rain.common.exception.ErrorKind;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -38,6 +39,11 @@ class AssertsTest {
         @Override
         public String code() {
             return code;
+        }
+
+        @Override
+        public ErrorKind kind() {
+            return ErrorKind.INVALID_ARGUMENT;
         }
 
         @Override
